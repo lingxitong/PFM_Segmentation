@@ -23,7 +23,7 @@ A comprehensive semantic segmentation framework based on Pathology Foundation Mo
 
 ## 🌟 Features
 
-- 🧬 **Support for SOTA Pathology Foundation Models**: uni_v1, uni_v2, virchow_v1, virchow_v2, conch_v1_5, conch_v1, midnight12k, lunit_vits8, musk, PathOrchestra, gigapath, phikon, patho3dmatrix-vision, phikon_v2, hoptimus_0, hoptimus_1, h0_mini, genbio_pathfm, kaiko-vitl14, hibou_l
+- 🧬 **Support for SOTA Pathology Foundation Models**: uni_v1, uni_v2, virchow_v1, virchow_v2, conch_v1_5, conch_v1, midnight12k, lunit_vits8, musk, PathOrchestra, gigapath, phikon, patho3dmatrix-vision, phikon_v2, hoptimus_0, hoptimus_1, mettle_1_5, h0_mini, genbio_pathfm, kaiko-vitl14, hibou_l
 - 🔧 **Flexible Fine-tuning Strategies**: LoRA, DoRA, full parameter fine-tuning, frozen backbone, CNN adapter, Transformer adapter
 - 📊 **Complete Training Pipeline**: Mixed precision training, learning rate scheduling, gradient accumulation
 - 🎯 **Advanced Data Augmentation**: Integrated 10+ advanced data augmentations including spatial, color, and noise transformations
@@ -129,6 +129,7 @@ model:
   # - "phikon_v2"    : Phikon-v2 model (1024 dim)
   # - "hoptimus_0"   : H-Optimus-0 model (1536 dim)
   # - "hoptimus_1"   : H-Optimus-1 model (1536 dim)
+  # - "mettle_1_5"   : METTLE 1.5 model (1536 dim)
   # - "h0_mini"      : H0-mini model (768 dim)
   # - "genbio_pathfm": GenBio-PathFM model (4608 dim)
   # - "gigapath"     : Gigapath model (1536 dim)
@@ -145,7 +146,7 @@ model:
   emb_dim: 1024                         # Embedding dimension, must match selected PFM model
   # Corresponding embedding dimensions for each model:
   # genbio_pathfm: 4608
-  # midnight12k/hoptimus_0/hoptimus_1/uni_v2/gigapath: 1536
+  # midnight12k/hoptimus_0/hoptimus_1/mettle_1_5/uni_v2/gigapath: 1536
   # virchow_v1/virchow_v2: 1280
   # uni_v1/hibou_l/musk/phikon_v2/kaiko-vitl14/patho3dmatrix-vision/PathOrchestra/conch_v1_5: 1024
   # conch_v1/phikon/h0_mini: 768
@@ -189,7 +190,7 @@ training:
   augmentation:
     RandomResizedCropSize: 512     # Random crop size
     # Note: Different PFM models have input size requirements
-    # virchow_v1,virchow_v2,uni_v2,midnight12k,kaiko-vitl14,hibou_l,hoptimus_0,hoptimus_1,h0_mini: must be a multiple of 14 (token_size) 
+    # virchow_v1,virchow_v2,uni_v2,midnight12k,kaiko-vitl14,hibou_l,hoptimus_0,hoptimus_1,mettle_1_5,h0_mini: must be a multiple of 14 (token_size) 
     # uni_v1,conch_v1_5,gigapath,conch_v1,phikon,phikon_v2,patho3dmatrix-vision,PathOrchestra,genbio_pathfm: must be a multiple of 16 (token_size) 
     # lunit_vits8: must be a multiple of 8 (token_size)
     # special: musk: 384
@@ -219,7 +220,7 @@ validation:
   augmentation:
     ResizedSize: 512      # Image size during validation
     # Note: Different PFM models have input size requirements
-    # virchow_v1,virchow_v2,uni_v2,midnight12k,kaiko-vitl14,hibou_l,hoptimus_0,hoptimus_1,h0_mini: must be a multiple of 14 (token_size) 
+    # virchow_v1,virchow_v2,uni_v2,midnight12k,kaiko-vitl14,hibou_l,hoptimus_0,hoptimus_1,mettle_1_5,h0_mini: must be a multiple of 14 (token_size) 
     # uni_v1,conch_v1_5,gigapath,conch_v1,phikon,phikon_v2,patho3dmatrix-vision,PathOrchestra,genbio_pathfm: must be a multiple of 16 (token_size) 
     # lunit_vits8: must be a multiple of 8 (token_size)
     # special: musk: 384

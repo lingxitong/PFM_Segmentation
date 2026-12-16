@@ -58,7 +58,7 @@ def get_model_normalization(pfm_name: str) -> Tuple[List[float], List[float]]:
         # Phikon uses ImageNet normalization
         mean = [0.485, 0.456, 0.406]
         std = [0.229, 0.224, 0.225]
-    elif pfm_name in ('hoptimus_0', 'hoptimus_1', 'h0_mini'):
+    elif pfm_name in ('hoptimus_0', 'hoptimus_1', 'mettle_1_5', 'h0_mini'):
         # H-Optimus family / H0-mini share the same histology-specific normalization
         mean = (0.707223, 0.578729, 0.703617)
         std = (0.211883, 0.230117, 0.177517)

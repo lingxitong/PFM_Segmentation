@@ -40,7 +40,7 @@ CONDA_ENV_NAME = "pfm_seg"
 # Models that require resize_14
 RESIZE_14_MODELS = {
     'virchow_v1', 'virchow_v2', 'uni_v2', 'midnight12k',
-    'kaiko-vitl14', 'hibou_l', 'hoptimus_0', 'hoptimus_1', 'h0_mini',
+    'kaiko-vitl14', 'hibou_l', 'hoptimus_0', 'hoptimus_1', 'mettle_1_5', 'h0_mini',
 }
 
 # Fixed size for musk model

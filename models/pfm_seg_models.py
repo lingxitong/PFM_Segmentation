@@ -252,6 +252,39 @@ def get_PFM_model(PFM_name: str, PFM_weights_path: str) -> nn.Module:
                 f"Failed to download HOptimus-1 model, make sure that you were granted access and that you correctly registered your token"
             )
 
+    elif PFM_name == 'mettle_1_5':
+        # METTLE 1.5 (Slideflow Labs): H-Optimus-0's ViT-Giant/14 (DinoV2, 4 registers) after
+        # "tempering", a LoRA fine-tune for consistency across scanners and staining
+        # (https://arxiv.org/abs/2611.31536). Same architecture and normalisation as H-Optimus-0.
+        # The checkpoint stores the ViT under `backbone.` plus a CLS refinement head under `head.`,
+        # which segmentation (patch tokens only) does not use.
+        mettle_1_5_config = {
+            "num_classes": 0,
+            "img_size": 224,
+            "global_pool": "token",
+            "init_values": 1e-5,
+            "dynamic_img_size": True
+        }
+        model = timm.create_model("vit_giant_patch14_reg4_dinov2", **mettle_1_5_config)
+        try:
+            if not PFM_weights_path:
+                from huggingface_hub import hf_hub_download
+                PFM_weights_path = hf_hub_download("slideflow-labs/mettle-1.5", "model.safetensors")
+            if str(PFM_weights_path).endswith(".safetensors"):
+                from safetensors.torch import load_file
+                state_dict = load_file(PFM_weights_path, device="cpu")
+            else:
+                state_dict = torch.load(PFM_weights_path, map_location="cpu", weights_only=True)
+            if any(k.startswith("backbone.") for k in state_dict):
+                state_dict = {k[len("backbone."):]: v for k, v in state_dict.items() if k.startswith("backbone.")}
+            model.load_state_dict(state_dict, strict=True)
+        except Exception as e:
+            raise Exception(
+                f"Failed to create METTLE 1.5 model from '{PFM_weights_path}': {e}. "
+                "Download `model.safetensors` from https://huggingface.co/slideflow-labs/mettle-1.5 "
+                "(gated, automatic approval once the terms are accepted)."
+            )
+
     elif PFM_name == 'h0_mini':
         # H0-mini: ViT-Base/14 distilled from H-Optimus-0 (Owkin & Bioptimus)
         # Patch tokens: 768-d; prefix tokens: CLS + 4 registers (num_prefix_tokens=5)
@@ -834,7 +867,7 @@ class PFMSegmentationModel(nn.Module):
         # Create decoder (patch_size=14 models need adjusted final upsampling scale)
         patch14_models = {
             'virchow_v1', 'virchow_v2', 'uni_v2', 'midnight12k',
-            'hoptimus_0', 'hoptimus_1', 'h0_mini', 'hibou_l',
+            'hoptimus_0', 'hoptimus_1', 'mettle_1_5', 'h0_mini', 'hibou_l',
         }
         if PFM_name in patch14_models or PFM_name.startswith('kaiko-'):
             self.decoder = DecoderCup(
@@ -903,7 +936,7 @@ class PFMSegmentationModel(nn.Module):
         elif self.PFM_name.startswith('kaiko-'):
             # Kaiko models (vits8, vits16, vitb8, vitb16, vitl14): standard ViT - skip CLS token
             features = self.pfm.forward_features(x)[:, 5:, :]  # size: (B, num_patches, hidden)
-        elif self.PFM_name in ('hoptimus_0', 'hoptimus_1', 'h0_mini'):
+        elif self.PFM_name in ('hoptimus_0', 'hoptimus_1', 'mettle_1_5', 'h0_mini'):
             # H-Optimus-0/1 / H0-mini: skip CLS + 4 register tokens, keep patch tokens
             features = self.pfm.forward_features(x)[:, 5:, :]  # size: (B, num_patches, hidden)
         elif self.PFM_name == 'genbio_pathfm':
@@ -966,7 +999,7 @@ class PFMSegmentationModel(nn.Module):
                 features = self.pfm.forward_features(x)[:, 1:, :]  # Skip CLS token
             elif self.PFM_name.startswith('kaiko-'):
                 features = self.pfm.forward_features(x)[:, 5:, :]  # Skip CLS token
-            elif self.PFM_name in ('hoptimus_0', 'hoptimus_1', 'h0_mini'):
+            elif self.PFM_name in ('hoptimus_0', 'hoptimus_1', 'mettle_1_5', 'h0_mini'):
                 features = self.pfm.forward_features(x)[:, 5:, :]  # Skip CLS + register tokens
             elif self.PFM_name == 'genbio_pathfm':
                 features = self.pfm.forward_features(x)  # Patch tokens only
