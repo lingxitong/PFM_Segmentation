@@ -38,6 +38,7 @@ PFM_PATCH_SIZE = {
     'patho3dmatrix-vision': 16,
     'hoptimus_0': 14,
     'hoptimus_1': 14,
+    'mettle_1_5': 14,
     'h0_mini': 14,
     'genbio_pathfm': 16,
     'kaiko-vits8': 8,
@@ -410,7 +411,7 @@ def _get_position_embeddings(model: nn.Module, pfm_name: str, num_patches: int, 
         elif pfm_name == 'conch_v1_5':
             if hasattr(model.pfm.trunk, 'pos_embed'):
                 pos_embed = model.pfm.trunk.pos_embed
-        elif pfm_name in ['hoptimus_0', 'hoptimus_1', 'h0_mini', 'uni_v2', 'patho3dmatrix-vision', 'PathOrchestra']:
+        elif pfm_name in ['hoptimus_0', 'hoptimus_1', 'mettle_1_5', 'h0_mini', 'uni_v2', 'patho3dmatrix-vision', 'PathOrchestra']:
             if hasattr(model.pfm, 'pos_embed'):
                 pos_embed = model.pfm.pos_embed
         elif pfm_name.startswith('kaiko-') or pfm_name == 'lunit_vits8':
@@ -552,7 +553,7 @@ def equip_model_with_cnn_adapter(model: nn.Module, cnn_config: dict) -> nn.Modul
         elif self.PFM_name.startswith('kaiko-'):
             # Kaiko models (vits8, vits16, vitb8, vitb16, vitl14): standard ViT - skip CLS token
             features = self.pfm.forward_features(x)[:, 5:, :]
-        elif self.PFM_name in ('hoptimus_0', 'hoptimus_1', 'h0_mini'):
+        elif self.PFM_name in ('hoptimus_0', 'hoptimus_1', 'mettle_1_5', 'h0_mini'):
             # H-Optimus-0/1 / H0-mini: skip CLS + register tokens, keep patch tokens
             features = self.pfm.forward_features(x)[:, 5:, :]
         elif self.PFM_name == 'genbio_pathfm':

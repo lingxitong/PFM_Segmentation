@@ -145,7 +145,7 @@ def equip_model_with_lora(pfm_name, model, rank, alpha):
                 dst_lora_attn.k_norm.load_state_dict(src_attn.k_norm.state_dict())
 
     if pfm_name in ['uni_v1', 'uni_v2', 'virchow_v2', 'gigapath', 'virchow_v1', 'phikon', 'phikon_v2',
-                    'hibou_l', 'musk', 'lunit_vits8', 'midnight12k', 'hoptimus_0', 'hoptimus_1',
+                    'hibou_l', 'musk', 'lunit_vits8', 'midnight12k', 'hoptimus_0', 'hoptimus_1', 'mettle_1_5',
                     'h0_mini', 'patho3dmatrix-vision', 'kaiko-vitl14', 'conch_v1']:
         for name, module in model.named_modules():
             if isinstance(module, timm.models.vision_transformer.Attention):
